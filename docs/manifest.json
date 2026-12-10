@@ -1,0 +1,9 @@
+{
+  "name": "Somnus \u2014 Open Neuroscience, Computational Modeling, Sleep & Development Commons",
+  "short_name": "Somnus",
+  "description": "Notion-style structured notes, Zotero-compatible literature manager, and neural mass modeling workspace.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

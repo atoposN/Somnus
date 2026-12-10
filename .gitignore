@@ -1,0 +1,13 @@
+__pycache__/
+*Private*
+*.enc
+*.vault.json
+data/somnus_workspace_state.json
+data/private_*
+data/somnus_auth_db.json
+*.py[cod]
+node_modules/
+dist/
+data/somnus_workspace_state.json
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+{
+  "name": "somnus",
+  "version": "2.1.0",
+  "description": "Somnus \u2014 Minimalist Notion & Zotero-Compatible Computational Neuroscience Research OS",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "keywords": [
+    "neuroscience",
+    "sleep",
+    "zotero",
+    "notion",
+    "neural-mass-model",
+    "research-workbench"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "org.somnus.desktop",
+    "productName": "Somnus",
+    "files": [
+      "docs/**/*",
+      "electron-main.js",
+      "package.json"
+    ]
+  }
+}
