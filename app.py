@@ -24,46 +24,59 @@ STATE_FILE = DATA_DIR / "somnus_workspace_state.json"
 
 DISK_SYNC_BRIDGE_JS = """
 <script>
-// Injected exclusively by local app.py desktop server for real disk persistence & Zotero 7 Desktop sync
+// Injected exclusively by local app.py desktop server for automatic disk persistence under ./data/
 (function() {
+  function isSomnusKey(k) {
+    return typeof k === 'string' && /^(somnus_|mouse_nrem_|somapup_|sleepsnoopy_)/.test(k);
+  }
   async function pullDiskState() {
     try {
       const r = await fetch('/api/state');
       if (!r.ok) return;
       const disk = await r.json();
-      if (disk && disk.hasState) {
-        if (disk.papers) localStorage.setItem('mouse_nrem_tc_workbench_en_v4', JSON.stringify(disk.papers));
-        if (disk.notes) localStorage.setItem('somnus_structured_notes_v2', JSON.stringify(disk.notes));
-        if (disk.collections) localStorage.setItem('somnus_zotero_collections_v1', JSON.stringify(disk.collections));
-        if (disk.gates) localStorage.setItem('mouse_nrem_v1_gates_v1', JSON.stringify(disk.gates));
-        if (disk.ownerAuth) localStorage.setItem('somnus_owner_auth_v1', JSON.stringify(disk.ownerAuth));
-        if (disk.encryptedVault) localStorage.setItem('somnus_encrypted_vault_v1', JSON.stringify(disk.encryptedVault));
+      if (disk && disk.hasState && disk.storage && typeof disk.storage === 'object') {
+        let hydrated = false;
+        for (const [k, v] of Object.entries(disk.storage)) {
+          if (isSomnusKey(k) && typeof v === 'string' && localStorage.getItem(k) === null) {
+            localStorage.setItem(k, v);
+            hydrated = true;
+          }
+        }
+        if (hydrated && !sessionStorage.getItem('somnus_py_hydrated')) {
+          sessionStorage.setItem('somnus_py_hydrated', '1');
+          window.location.reload();
+        }
       }
     } catch (e) {}
   }
 
   let pushTimer = null;
   const origSetItem = Storage.prototype.setItem;
-  Storage.prototype.setItem = function(key, val) {
-    origSetItem.apply(this, arguments);
+  const origRemoveItem = Storage.prototype.removeItem;
+  function flushToDisk() {
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(() => {
       try {
-        const payload = {
-          papers: JSON.parse(localStorage.getItem('mouse_nrem_tc_workbench_en_v4') || 'null'),
-          notes: JSON.parse(localStorage.getItem('somnus_structured_notes_v2') || 'null'),
-          collections: JSON.parse(localStorage.getItem('somnus_zotero_collections_v1') || 'null'),
-          gates: JSON.parse(localStorage.getItem('mouse_nrem_v1_gates_v1') || 'null'),
-          ownerAuth: JSON.parse(localStorage.getItem('somnus_owner_auth_v1') || 'null'),
-          encryptedVault: JSON.parse(localStorage.getItem('somnus_encrypted_vault_v1') || 'null')
-        };
+        const storage = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isSomnusKey(k)) storage[k] = localStorage.getItem(k);
+        }
         fetch('/api/state', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ updatedAt: new Date().toISOString(), storage })
         }).catch(() => {});
       } catch (e) {}
-    }, 400);
+    }, 350);
+  }
+  Storage.prototype.setItem = function(key, val) {
+    origSetItem.apply(this, arguments);
+    if (isSomnusKey(key)) flushToDisk();
+  };
+  Storage.prototype.removeItem = function(key) {
+    origRemoveItem.apply(this, arguments);
+    if (isSomnusKey(key)) flushToDisk();
   };
 
   pullDiskState();

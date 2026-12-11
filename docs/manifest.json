@@ -1,9 +1,16 @@
 {
-  "name": "Somnus \u2014 Open Neuroscience, Computational Modeling, Sleep & Development Commons",
+  "name": "Somnus \u2014 Global Neuroscience & PhD Search Engine, Knowledge Commons & Story Studio",
   "short_name": "Somnus",
-  "description": "Notion-style structured notes, Zotero-compatible literature manager, and neural mass modeling workspace.",
+  "description": "5-channel neuroscience literature search engine, 17 free full-text textbooks, 61 flashcards, 4 interactive computational neuroscience simulators, and Research Story Cards.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff"
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
 }

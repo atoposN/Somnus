@@ -1,32 +1,87 @@
 {
   "name": "somnus",
-  "version": "2.1.0",
-  "description": "Somnus \u2014 Minimalist Notion & Zotero-Compatible Computational Neuroscience Research OS",
+  "version": "5.0.0",
+  "description": "Somnus \u2014 Global Neuroscience & PhD Search Engine, Knowledge Commons & Research Story Studio",
+  "author": "Somnus Contributors",
+  "license": "MIT",
   "main": "electron-main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder"
+    "dist": "node scripts/bundle_offline_vendor.js && electron-builder",
+    "dist:win": "node scripts/bundle_offline_vendor.js && electron-builder --win --x64",
+    "prestart": "node scripts/bundle_offline_vendor.js"
   },
   "keywords": [
     "neuroscience",
+    "computational-neuroscience",
     "sleep",
     "zotero",
     "notion",
-    "neural-mass-model",
-    "research-workbench"
+    "desktop-app"
   ],
-  "license": "MIT",
   "devDependencies": {
-    "electron": "^33.0.0",
+    "electron": "^33.2.0",
     "electron-builder": "^25.1.8"
   },
   "build": {
     "appId": "org.somnus.desktop",
     "productName": "Somnus",
+    "copyright": "Copyright (c) 2026 Somnus Contributors",
+    "asar": true,
     "files": [
       "docs/**/*",
+      "build/icon.ico",
+      "build/icon.png",
       "electron-main.js",
-      "package.json"
-    ]
+      "electron-preload.js",
+      "package.json",
+      "build/vendor/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Somnus",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-Portable.exe"
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.education",
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Science",
+      "target": [
+        "AppImage"
+      ]
+    }
   }
 }
